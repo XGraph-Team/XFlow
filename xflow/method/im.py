@@ -61,11 +61,11 @@ def celf(g, config, budget, rounds=100, model='SI', beta=0.1):
     # step 1, call a diffusion function, get the result of list
     # step 2, calculate the margin gain 
     if (model == "IC"):
-        marg_gain = [s.mean(IC(g, config, [node])) for node in candidates]
+        marg_gain = [s.mean(IC(g, config, [node], rounds)) for node in candidates]
     elif (model == "LT"):
-        marg_gain = [s.mean(LT(g, config, [node])) for node in candidates]
+        marg_gain = [s.mean(LT(g, config, [node], rounds)) for node in candidates]
     elif (model == "SI"):
-         marg_gain = [s.mean(SI(g, config, [node], beta)) for node in candidates]
+        marg_gain = [s.mean(SI(g, config, [node], rounds, beta)) for node in candidates]
     # Create the sorted list of nodes and their marginal gain 
     Q = sorted(zip(candidates,marg_gain), key = lambda x: x[1],reverse=True)
 
@@ -84,11 +84,11 @@ def celf(g, config, budget, rounds=100, model='SI', beta=0.1):
             
             # Evaluate the spread function and store the marginal gain in the list
             if (model == "IC"):
-                Q[0] = (current, s.mean(IC(g, config, selected+[current]), rounds) - spread)
+                Q[0] = (current, s.mean(IC(g, config, selected+[current], rounds)) - spread)
             elif (model == "LT"):
-                Q[0] = (current, s.mean(LT(g, config, selected+[current]), rounds) - spread)
+                Q[0] = (current, s.mean(LT(g, config, selected+[current], rounds)) - spread)
             elif (model == "SI"):
-                Q[0] = (current, s.mean(SI(g, config, selected+[current]), rounds, beta) - spread)
+                Q[0] = (current, s.mean(SI(g, config, selected+[current], rounds, beta)) - spread)
 
             # Re-sort the list
             Q = sorted(Q, key = lambda x: x[1], reverse=True)
@@ -98,7 +98,7 @@ def celf(g, config, budget, rounds=100, model='SI', beta=0.1):
 
         # Select the next node
         selected.append(Q[0][0])
-        spread = Q[0][1]
+        spread += Q[0][1]
         
         # Remove the selected node from the list
         Q = Q[1:]
